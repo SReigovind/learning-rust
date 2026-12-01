@@ -124,10 +124,29 @@ pub fn conv2d_backward(input: &Tensor, kernel: &Tensor,
 						// Get the kernel weight used during the forward pass.
 						let kernel_weight = kernel.get(&[u, v]);
 
-						// 
-						
+						// Calculating the gradient wrt input.
+						// First get the grad accumulated from previous input.
+						let current_input_grad = grad_input.get(&[i + u, j + v]);
+
+						// Applying the chain rule here.
+						// dL/dX = dL/dX + (dL/dY) * W.
+						grad_input.set(&[i + u, j + v],
+						current_input_grad + grad * kernel_weight,
+						);
+
+						// Now calculating the gradient wrt kernel.
+						// Reading the grad accumulated for this kernel weight.
+						let current_kernel_grad = grad_kernel.get(&[u, v]);
+
+						// Applying chain rule here.
+						// dL/dW = dL/dW + (dL/dY) * X.
+						grad_kernel.set(&[u, v],
+						current_kernel_grad + grad * input_val);
 					}
 				}
 			}
 		}
+		// We return both grads.
+		(grad_input, grad_kernel)
+		
 	} 
